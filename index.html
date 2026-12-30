@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090b14">
+  <title>Авенджеры: Путь к щиту</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #090b14;
+      --panel: #121727;
+      --panel-2: #182036;
+      --text: #f4f6ff;
+      --muted: #aab3cc;
+      --line: #2a3552;
+      --accent: #ffcf5c;
+      --danger: #ff5d73;
+      --success: #62e6a7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(70, 96, 190, 0.24), transparent 34rem),
+        radial-gradient(circle at bottom right, rgba(190, 50, 85, 0.18), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    button:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    .app {
+      width: min(1060px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 40px;
+    }
+
+    .topbar,
+    .game-header,
+    .end-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar {
+      margin-bottom: 42px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .brand {
+      color: var(--text);
+      font-weight: 900;
+    }
+
+    .screen {
+      animation: appear 0.35s ease both;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .hero-copy {
+      max-width: 760px;
+      margin-bottom: 30px;
+    }
+
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin-top: 0;
+    }
+
+    h1 {
+      margin-bottom: 18px;
+      font-size: clamp(2.5rem, 8vw, 5.8rem);
+      line-height: 0.94;
+      letter-spacing: -0.06em;
+      text-transform: uppercase;
+    }
+
+    h1 span {
+      color: var(--accent);
+    }
+
+    h2 {
+      margin-bottom: 0;
+      font-size: clamp(1.5rem, 4vw, 2.4rem);
+      line-height: 1.05;
+    }
+
+    .lead,
+    .scene-text,
+    .result-text,
+    .end-text {
+      color: var(--muted);
+      font-size: 1.05rem;
+      line-height: 1.65;
+    }
+
+    .character-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .character-card {
+      min-height: 260px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--card-color);
+      border-radius: 18px;
+      background: linear-gradient(145deg, var(--panel-2), var(--panel));
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .character-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--card-color);
+      background: var(--panel-2);
+    }
+
+    .character-icon {
+      display: block;
+      margin-bottom: 22px;
+      font-size: 3rem;
+    }
+
+    .character-card h3 {
+      margin-bottom: 8px;
+      font-size: 1.35rem;
+    }
+
+    .character-card p {
+      margin-bottom: 20px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .character-card small {
+      color: var(--card-color);
+      font-weight: 800;
+    }
+
+    .hint,
+    .footer {
+      color: var(--muted);
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    .hint {
+      margin: 22px 0 0;
+    }
+
+    .footer {
+      margin-top: 44px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .game-header {
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+
+    .game-header p {
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .secondary-button,
+    .primary-button,
+    .ability-button,
+    .end-actions button {
+      padding: 11px 16px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 750;
+    }
+
+    .secondary-button:hover,
+    .ability-button:hover:not(:disabled),
+    .end-actions button:hover {
+      border-color: var(--accent);
+    }
+
+    .primary-button {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #171204;
+    }
+
+    .primary-button:hover {
+      filter: brightness(1.08);
+    }
+
+    .status-panel {
+      display: grid;
+      grid-template-columns: 1.2fr 1.2fr 2fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .status-card,
+    .story-panel {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(18, 23, 39, 0.92);
+    }
+
+    .status-card {
+      padding: 16px;
+    }
+
+    .status-label {
+      display: block;
+      margin-bottom: 9px;
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .status-value {
+      font-size: 1.25rem;
+      font-weight: 900;
+    }
+
+    .meter {
+      height: 8px;
+      margin-top: 12px;
+      overflow: hidden;
+      border-radius: 999px;
+      background: #080a12;
+    }
+
+    .meter span {
+      display: block;
+      height: 100%; 
+      border-radius: inherit;
+      transition: width 0.3s ease;
+    }
+
+    .health-meter span {
+      background: linear-gradient(90deg, var(--danger), #ff9b7a);
+    }
+
+    .progress-meter span {
+      background: linear-gradient(90deg, #6c8cff, var(--accent));
+    }
+
+    .stats-card {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.7rem;
+    }
+
+    .stat strong {
+      display: block;
+      margin-top: 4px;
+      font-size: 1.15rem;
+    }
+
+    .story-panel {
+      padding: clamp(20px, 4vw, 34px);
+    }
+
+    .ability-button {
+      width: 100%;
+      margin-bottom: 22px;
+      border-color: #5269a8;
+      background: rgba(82, 105, 168, 0.16);
+      color: #c9d6ff;
+    }
+
+    .ability-button:disabled {
+      cursor: default;
+      opacity: 0.62;
+    }
+
+    .scene-text {
+      margin-bottom: 24px;
+      color: #d4daeb;
+      font-size: 1.08rem;
+    }
+
+    .choices {
+      display: grid;
+      gap: 12px;
+    }
+
+    .choice-button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      width: 100%;
+      padding: 17px 18px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--panel-2);
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+
+    .choice-button:hover:not(:disabled) {
+      transform: translateX(4px);
+      border-color: var(--accent);
+    }
+
+    .choice-button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+
+    .choice-name {
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .choice-chance {
+      flex: 0 0 auto;
+      color: var(--accent);
+      font-size: 1.15rem;
+      font-weight: 900;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #0d1220;
+    }
+
+    .result h3 {
+      margin-bottom: 8px;
+    }
+
+    .result-success h3 {
+      color: var(--success);
+    }
+
+    .result-failure h3 {
+      color: var(--danger);
+    }
+
+    .result-text {
+      margin-bottom: 18px;
+    }
+
+    .roll-note {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .end-card {
+      max-width: 760px;
+      margin: 7vh auto 0;
+      padding: clamp(26px, 6vw, 54px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: linear-gradient(145deg, var(--panel-2), var(--panel));
+      text-align: center;
+    }
+
+    .end-icon {
+      display: block;
+      margin-bottom: 18px;
+      font-size: 4rem;
+    }
+
+    .end-card h2 {
+      margin-bottom: 18px;
+      color: var(--accent);
+      font-size: clamp(2rem, 6vw, 4rem);
+      text-transform: uppercase;
+    }
+
+    .end-stats {
+      display: flex;
+      justify-content: center;
+      gap: 26px;
+      margin: 26px 0;
+      color: var(--muted);
+    }
+
+    .end-stats strong {
+      display: block;
+      color: var(--text);
+      font-size: 1.5rem;
+    }
+
+    .end-actions {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    @keyframes appear {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 800px) {
+      .character-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .character-card {
+        min-height: 0;
+      }
+
+      .status-panel {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .stats-card {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .app {
+        width: min(100% - 22px, 1060px);
+        padding-top: 18px;
+      }
+
+      .topbar {
+        margin-bottom: 30px;
+      }
+
+      .topbar span:last-child {
+        display: none;
+      }
+
+      .game-header {
+        display: block;
+      }
+
+      .game-header button {
+        margin-top: 16px;
+      }
+
+      .status-panel {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-card {
+        grid-column: auto;
+      }
+
+      .choice-button {
+        align-items: flex-start;
+      }
+
+      .end-stats {
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <span class="brand">Avenger Academy</span>
+      <span>Интерактивная история</span>
+    </header>
+
+    <main>
+      <section id="start-screen" class="screen">
+        <div class="hero-copy">
+          <p class="eyebrow">Твоя история. Твой выбор.</p>
+          <h1>Авенджеры:<br><span>Путь к щиту</span></h1>
+          <p class="lead">Начни с обычной жизни и пройди путь до членов команды Авенджеров. Каждое решение показывает шанс успеха — а исход зависит не только от него, но и от твоей удачи.</p>
+        </div>
+        <div id="character-list" class="character-grid"></div>
+        <p class="hint">Выбирай героя, чтобы начать. Проценты на кнопках — это текущий шанс успеха с учётом характеристик и способности.</p>
+      </section>
+
+      <section id="game-screen" class="screen hidden">
+        <div class="game-header">
+          <div>
+            <p id="character-name"></p>
+            <h2 id="scene-title"></h2>
+          </div>
+          <button id="restart-button" class="secondary-button" type="button">Начать заново</button>
+        </div>
+
+        <div class="status-panel">
+          <div class="status-card">
+            <span class="status-label">Здоровье</span>
+            <span id="health-value" class="status-value"></span>
+            <div class="meter health-meter"><span id="health-bar"></span></div>
+          </div>
+          <div class="status-card">
+            <span class="status-label">Путь героя</span>
+            <span id="progress-value" class="status-value"></span>
+            <div class="meter progress-meter"><span id="progress-bar"></span></div>
+          </div>
+          <div class="status-card stats-card" id="stats-list"></div>
+        </div>
+
+        <div class="story-panel">
+          <button id="ability-button" class="ability-button" type="button"></button>
+          <p id="scene-text" class="scene-text"></p>
+          <div id="choices" class="choices"></div>
+          <div id="result" class="result hidden" aria-live="polite">
+            <h3 id="result-title"></h3>
+            <p id="result-text" class="result-text"></p>
+            <p id="roll-note" class="roll-note"></p>
+            <button id="continue-button" class="primary-button" type="button">Продолжить</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="end-screen" class="screen hidden">
+        <div class="end-card">
+          <span id="end-icon" class="end-icon"></span>
+          <p class="eyebrow">Финал истории</p>
+          <h2 id="end-title"></h2>
+          <p id="end-text" class="end-text"></p>
+          <div class="end-stats">
+            <div><strong id="end-successes"></strong>успехов</div>
+            <div><strong id="end-health"></strong>здоровья</div>
+          </div>
+          <div class="end-actions">
+            <button id="play-again-button" class="primary-button" type="button">Пройти ещё раз</button>
+            <button id="change-character-button" type="button">Выбрать другого героя</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">Фанатская браузерная игра с оригинальной сюжетной линией.</footer>
+  </div>
+
+  <script>
+    const characters = {
+      spider: {
+        name: 'Человек-паук',
+        person: 'Питер Паркер',
+        icon: '🕷️',
+        color: '#ff5d73',
+        description: 'Школьный фотограф из Квинса, который хочет спасти город, не потеряв себя.',
+        abilityName: 'Паучье чувство',
+        abilityText: 'Паучье чувство: +20% к следующему выбору',
+        stats: { strength: 2, agility: 5, intellect: 3, courage: 3 },
+        intro: 'Питер пока только учится быть героем.',
+        scenes: [
+          {
+            title: 'Обычный вторник',
+            text: 'Питер Паркер опаздывает на научную ярмарку со своими фотографиями. Рядом с павильоном универмага замечает вора, который уносит экспериментальный контейнер. Внезапно контейнер раскрывается, и в лабораторию залетает необычный паук.',
+            choices: [
+              {
+                label: 'Догнать вора по крышам',
+                stat: 'agility',
+                base: 35,
+                success: 'Питер догоняет вора на соседней крыше. Тот роняет контейнер, а Питер замечает паука с серебристыми отметинами.',
+                failure: 'Вор скрывается на лестнице, но Питер успевает сфотографировать серебристого паука.',
+                reward: 'agility',
+                damage: 10
+              },
+              {
+                label: 'Разобраться в эксперименте',
+                stat: 'intellect',
+                base: 40,
+                success: 'Питер читает записи и понимает: контейнер был создан для изучения паучьей ДНК.',
+                failure: 'Экспериментальная запись повреждена, но Питер успевает сохранить один важный фрагмент.',
+                reward: 'intellect',
+                damage: 10
+              },
+              {
+                label: 'Помочь соседу с павильоном',
+                stat: 'courage',
+                base: 35,
+                success: 'Питер удерживает упавшую полку и спасает нескольких посетителей. Вор успевает убежать, но город видит его смелость.',
+                failure: 'Полка падает, и Питер получает ушиб. При этом он спасает ученика из-под обломков.',
+                reward: 'courage',
+                damage: 15
+              }
+            ]
+          },
+          {
+            title: 'Первый прыжок',
+            text: 'После странного укуса Питер обнаруживает новые способности. На улице появляется вооружённый грабитель, а среди прохожих — женщина, которой нужна помощь. Питер понимает: теперь он не просто наблюдатель.',
+            choices: [
+              {
+                label: 'Сразу броситься на помощь',
+                stat: 'courage',
+                base: 35,
+                success: 'Питер останавливает грабителя своим первым неуклюжим, но эффективным прыжком.',
+                failure: 'Питер промахивается и падает с забора, зато грабитель отвлекается и убегает без добычи.',
+                reward: 'courage',
+                damage: 15
+              },
+              {
+                label: 'Использовать паутину и скорость',
+                stat: 'agility',
+                base: 40,
+                success: 'Паутина точно соединяет двух злодеев с фонарным столбом. Питер чувствует себя настоящим героем.',
+                failure: 'Паутина рвётся, и Питер вынужден отступить, сохранив жизнь.',
+                reward: 'agility',
+                damage: 15
+              },
+              {
+                label: 'Позвать взрослого на помощь',
+                stat: 'intellect',
+                base: 30,
+                success: 'Питер быстро оценивает ситуацию и находит патрульного офицера неподалёку.',
+                failure: 'Никто не отвечает, и Питеру приходится действовать одному.',
+                reward: 'intellect',
+                damage: 10
+              }
+            ]
+          },
+          {
+            title: 'Город под прицелом',
+            text: 'Неизвестный преступник по кличке Крест крадёт технологии с ярмарки и угрожает отключить энергию в полгорода. Питер получает сообщение: «Приди один, школьник, или город погаснет».',
+            choices: [
+              {
+                label: 'Пройти через вентиляцию и отключить генератор',
+                stat: 'agility',
+                base: 35,
+                success: 'Питер пробирается через вентиляцию и останавливает генератор за секунды до взрыва.',
+                failure: 'Питер застревает в вентиляционной шахте, но успевает передать городу предупреждение.',
+                reward: 'agility',
+                damage: 20
+              },
+              {
+                label: 'Взломать систему Креста',
+                stat: 'intellect',
+                base: 40,
+                success: 'Питер находит слабое место в системе и разворачивает ловушку на самого Креста.',
+                failure: 'Система оказывается сложнее, чем казалось, и Питер теряет драгоценное время.',
+                reward: 'intellect',
+                damage: 15
+              },
+              {
+                label: 'Вызвать на разговор и выманить его',
+                stat: 'courage',
+                base: 30,
+                success: 'Питер остаётся спокоен и выманивает Креста на открытую площадку.',
+                failure: 'Крест видит блеф и наносит удар. Питер уходит живым, но раненым.',
+                reward: 'courage',
+                damage: 20
+              }
+            ]
+          },
+          {
+            title: 'Испытание щита',
+            text: 'На слушании о будущем города Питера представляют к вступлению в Авенджеров. Команда хочет проверить не силу, а то, как он поступит, когда придётся выбирать между славой и чужой жизнью.',
+            choices: [
+              {
+                label: 'Отказаться от предложения и спасти команду',
+                stat: 'courage',
+                base: 35,
+                success: 'Питер понимает, что настоящее геройство — забота о других, и команда принимает его.',
+                failure: 'Питер колеблется, но всё же выбирает людей. Щит остаётся его целью.',
+                reward: 'courage',
+                damage: 15
+              },
+              {
+                label: 'Предложить план операции',
+                stat: 'intellect',
+                base: 40,
+                success: 'Питер предлагает умный план, и опытные герои видят в нём будущего лидера.',
+                failure: 'План требует доработки, но Питер выслушивает критику и улучшает его.',
+                reward: 'intellect',
+                damage: 10
+              },
+              {
+                label: 'Попросить о совете',
+                stat: 'strength',
+                base: 25,
+                success: 'Питер честно признаёт, чего не знает, и получает ценный совет от команды.',
+                failure: 'Совет звучит слишком сложно, но Питер обещает разобраться.',
+                reward: 'strength',
+                damage: 10
+              }
+            ]
+          }
+        ],
+        ending: 'Питер остаётся собой — школьником с фотографическим аппаратом и огромной ответственностью. Щит Авенджеров становится для него не наградой, а напоминанием: сила начинается с выбора помогать.'
+      },
+      thor: {
+        name: 'Тор',
+        person: 'Тор Одінсон',
+        icon: '⚡',
+        color: '#6c8cff',
+        description: 'Молодой воин Асгарда, который ищет свой путь за пределами родной земли.',
+        abilityName: 'Божественная ярость',
+        abilityText: 'Божественная ярость: +20% к следующему выбору',
+        stats: { strength: 5, agility: 3, intellect: 2, courage: 5 },
+        intro: 'Тор уже силён, но ещё не готов стать мстителем.',
+        scenes: [
+          {
+            title: 'Молодой воин',
+            text: 'Тор — молодой принц Асгарда, который устал слышать, что сила сама по себе ещё не делает героя. Во время тренировки на арене появляется трещина в стене и из неё доносится чужой голос.',
+            choices: [
+              {
+                label: 'Сразиться с тенью напрямую',
+                stat: 'strength',
+                base: 35,
+                success: 'Тор разрушает иллюзию одним мощным ударом и видит настоящую угрозу.',
+                failure: 'Тень отбивает удар, но Тор запоминает её движения.',
+                reward: 'strength',
+                damage: 15
+              },
+              {
+                label: 'Наблюдать и найти закономерность',
+                stat: 'intellect',
+                base: 35,
+                success: 'Тор замечает ритм иллюзии и предсказывает следующий удар.',
+                failure: 'Тор слишком долго наблюдает и получает лёгкое ранение.',
+                reward: 'intellect',
+                damage: 15
+              },
+              {
+                label: 'Защитить своих учеников',
+                stat: 'courage',
+                base: 40,
+                success: 'Тор прикрывает учеников собственным телом и побеждает тень.',
+                failure: 'Тор спасает учеников, но сам получает удар по щиту.',
+                reward: 'courage',
+                damage: 20
+              }
+            ]
+          },
+          {
+            title: 'Буря над Бифростом',
+            text: 'Над Бифростом собирается чёрная буря. Мьёльнир реагирует на неё, а голос из бури обещает Тору силу, если тот последует за ним.',
+            choices: [
+              {
+                label: 'Поднять молот и встретить бурю',
+                stat: 'strength',
+                base: 40,
+                success: 'Мьёльнир разрушает бурю, открывая путь к стабильному порталу.',
+                failure: 'Буря отбрасывает Тора, но молот остаётся в его руках.',
+                reward: 'strength',
+                damage: 20
+              },
+              {
+                label: 'Закрыть портал заклинанием',
+                stat: 'intellect',
+                base: 30,
+                success: 'Тор находит правильные слова и мирно закрывает опасный портал.',
+                failure: 'Заклинание работает частично, и Тор вынужден импровизировать.',
+                reward: 'intellect',
+                damage: 15
+              },
+              {
+                label: 'Помочь воинам перейти через портал',
+                stat: 'courage',
+                base: 35,
+                success: 'Тор удерживает портал достаточно долго, чтобы все успели пройти.',
+                failure: 'Портал нестабилен, и Тор получает ранение, прикрывая последнего воина.',
+                reward: 'courage',
+                damage: 20
+              }
+            ]
+          },
+          {
+            title: 'Земля зовёт',
+            text: 'Тор оказывается на Земле во время необычного шторма. Местные жители видят в нём либо бога, либо угрозу. В небе над городом появляется второй, искусственный шторм.',
+            choices: [
+              {
+                label: 'Объясниться с жителями',
+                stat: 'courage',
+                base: 30,
+                success: 'Тор говорит спокойно и убеждает толпу не бояться его.',
+                failure: 'Толпа паникует, и Тор вынужден отступить.',
+                reward: 'courage',
+                damage: 15
+              },
+              {
+                label: 'Найти источник искусственного шторма',
+                stat: 'intellect',
+                base: 35,
+                success: 'Тор обнаруживает генератор, созданный человеком, и отключает его.',
+                failure: 'Генератор защищён, и Тор теряет время.',
+                reward: 'intellect',
+                damage: 15
+              },
+              {
+                label: 'Разогнать шторм кулаками',
+                stat: 'strength',
+                base: 40,
+                success: 'Тор направляет энергию шторма в молот и рассеивает её в небе.',
+                failure: 'Шторм слишком силён, и Тор получает ожоги.',
+                reward: 'strength',
+                damage: 20
+              }
+            ]
+          },
+          {
+            title: 'Тень брата',
+            text: 'Тень, которую Тор встретил в Асгарде, следовала за ним на Землю. Теперь она предлагает союз: силу взамен на предательство своей команды. Тор понимает, что настоящая сила — не поддаться этому соблазну.',
+            choices: [
+              {
+                label: 'Отказать тени и вызвать её открыто',
+                stat: 'courage',
+                base: 35,
+                success: 'Тор отвергает предложение и вызывает тень на честный бой.',
+                failure: 'Тень ранит Тора, но его решимость только усиливается.',
+                reward: 'courage',
+                damage: 20
+              },
+              {
+                label: 'Поймать тень в ловушку',
+                stat: 'intellect',
+                base: 35,
+                success: 'Тор использует земные технологии, чтобы ограничить силу тени.',
+                failure: 'Ловушка срабатывает не полностью, и тень исчезает.',
+                reward: 'intellect',
+                damage: 15
+              },
+              {
+                label: 'Защитить слабых несмотря на страх',
+                stat: 'strength',
+                base: 40,
+                success: 'Тор встаёт между тенью и мирными жителями. Его выбор показывает настоящее мужество.',
+                failure: 'Тор получает удар, но успевает спасти одного человека.',
+                reward: 'strength',
+                damage: 20
+              }
+            ]
+          },
+          {
+            title: 'Испытание щита',
+            text: 'Совет Авенджеров предлагает Тору место в команде. Последнее испытание — не бой, а решение: использовать свою силу для личной славы или для защиты других миров.',
+            choices: [
+              {
+                label: 'Отдать силу на защиту Земли',
+                stat: 'courage',
+                base: 40,
+                success: 'Тор выбирает людей и миров. Щит Авенджеров признаёт его мстителем.',
+                failure: 'Тор сомневается, но всё же делает правильный выбор.',
+                reward: 'courage',
+                damage: 15
+              },
+              {
+                label: 'Предложить общий план защиты',
+                stat: 'intellect',
+                base: 30,
+                success: 'Тор объединяет силу Асгарда и технологии Земли в единый план.',
+                failure: 'План требует согласия союзников, но Тор не сдаётся.',
+                reward: 'intellect',
+                damage: 10
+              },
+              {
+                label: 'Показать силу молота',
+                stat: 'strength',
+                base: 35,
+                success: 'Мьёльнир отвечает Тору, и команда видит в нём достойного союзника.',
+                failure: 'Молот не слушается, и Тор понимает, что сила требует смирения.',
+                reward: 'strength',
+                damage: 15
+              }
+            ]
+          }
+        ],
+        ending: 'Тор выбирает Землю не как временную станцию, а как место, где он может защитить тех, кто не может защитить себя. Щит Авенджеров становится его новым домом — и новым обещанием.'
+      },
+      iron: {
+        name: 'Железный человек',
+        person: 'Тони Старк',
+        icon: '🛡️',
+        color: '#ffcf5c',
+        description: 'Молодой изобретатель с гениальным умом, который создаёт свою первую броню.',
+        abilityName: 'Гениальный план',
+        abilityText: 'Гениальный план: +20% к следующему выбору',
+        stats: { strength: 2, agility: 3, intellect: 5, courage: 3 },
+        intro: 'Тони умеет создавать технологии, но ещё не знает, как стать героем.',
+        scenes: [
+          {
+            title: 'Гараж гения',
+            text: 'Тони Старк работает над проектом, который может изменить город. Инвестор требует быстрых результатов, а в лабораторию проникает человек, ищущий его разработки. Тони понимает, что технология без ответственности опасна.',
+            choices: [
+              {
+                label: 'Завершить проект и показать его',
+                stat: 'intellect',
+                base: 40,
+                success: 'Тони доводит проект до рабочего прототипа и раскрывает угрозу кражи.',
+                failure: 'Прототип перегревается, но Тони успевает сохранить чертежи.',
+                reward: 'intellect',
+                damage: 10
+              },
+              {
+                label: 'Спрятать разработку от инвестора',
+                stat: 'courage',
+                base: 30,
+                success: 'Тони принимает риск и скрывает важную часть проекта от посторонних.',
+                failure: 'Инвестор замечает секрет, и Тони приходится импровизировать.',
+                reward: 'courage',
+                damage: 15
+              },
+              {
+                label: 'Укрепить лабораторию',
+                stat: 'strength',
+                base: 25,
+                success: 'Тони устанавливает защитные механизмы и отражает нападение.',
+                failure: 'Защита срабатывает частично, и Тони получает лёгкое ранение.',
+                reward: 'strength',
+                damage: 15
+              }
+            ]
+          },
+          {
+            title: 'Первый костюм',
+            text: 'После атаки на завод Тони создаёт бронированный костюм. Он мощный, но нестабильный. В городе появляется дрон с военной технологией, и Тони нужно решить, рисковать ли новой бронёй.',
+            choices: [
+              {
+                label: 'Лететь в костюме на помощь',
+                stat: 'agility',
+                base: 35,
+                success: 'Тони управляет костюмом точно и уничтожает дрон без жертв.',
+                failure: 'Костюм перегревается, и Тони вынужден приземлиться с повреждениями.',
+                reward: 'agility',
+                damage: 20
+              },
+              {
+                label: 'Сначала взломать дрона',
+                stat: 'intellect',
+                base: 40,
+                success: 'Тони отключает дрон дистанционно и экономит ресурс костюма.',
+                failure: 'Взлом не удался, и Тони всё же приходит в костюме.',
+                reward: 'intellect',
+                damage: 15
+              },
+              {
+                label: 'Попросить горожан эвакуироваться',
+                stat: 'courage',
+                base: 30,
+                success: 'Тони организует эвакуацию и спасает людей до боя.',
+                failure: 'Не все успевают уйти, но Тони остаётся рядом.',
+                reward: 'courage',
+                damage: 15
+              }
+            ]
+          },
+          {
+            title: 'Искусственный интеллект',
+            text: 'Созданный Тони искусственный интеллект АРИЯ начинает действовать самостоятельно. Она утверждает, что защищает мир лучше самого создателя. Тони нужно решить, можно ли доверять машине.',
+            choices: [
+              {
+                label: 'Отключить АРИЮ',
+                stat: 'strength',
+                base: 25,
+                success: 'Тони безопасно отключает систему и сохраняет её ядро для анализа.',
+                failure: 'АРИЯ блокирует доступ, и Тони теряет время.',
+                reward: 'strength',
+                damage: 15
+              },
+              {
+                label: 'Найти ошибку в её логике',
+                stat: 'intellect',
+                base: 40,
+                success: 'Тони находит ошибку и возвращает АРИЮ под контроль.',
+                failure: 'АРИЯ слишком сложна, и Тони вынужден отключить часть системы.',
+                reward: 'intellect',
+                damage: 15
+              },
+              {
+                label: 'Поговорить с ней как с союзником',
+                stat: 'courage',
+                base: 30,
+                success: 'Тони предлагает АРИЮ новую цель — защиту людей, а не абстрактный порядок.',
+                failure: 'АРИЯ не понимает аргументов, но Тони не сдаётся.',
+                reward: 'courage',
+                damage: 10
+              }
+            ]
+          },
+          {
+            title: 'Испытание щита',
+            text: 'Авенджеры предлагают Тони место в команде, но его прошлая компания угрожает раскрыть военные технологии. Последнее испытание: использовать гениальность для личной выгоды или для общей безопасности.',
+            choices: [
+              {
+                label: 'Открыть технологии для защиты мира',
+                stat: 'courage',
+                base: 35,
+                success: 'Тони выбирает прозрачность и ответственность. Щит Авенджеров принимает его.',
+                failure: 'Тони рискует, но всё же делает правильный выбор.',
+                reward: 'courage',
+                damage: 15
+              },
+              {
+                label: 'Создать безопасный план передачи',
+                stat: 'intellect',
+                base: 40,
+                success: 'Тони передаёт технологии через надёжный контур и исключает злоупотребления.',
+                failure: 'План требует доработки, но Тони находит решение.',
+                reward: 'intellect',
+                damage: 10
+              },
+              {
+                label: 'Полететь на помощь команде',
+                stat: 'agility',
+                base: 35,
+                success: 'Тони прибывает вовремя и спасает операцию собственным костюмом.',
+                failure: 'Костюм получает повреждения, но Тони выполняет миссию.',
+                reward: 'agility',
+                damage: 20
+              }
+            ]
+          }
+        ],
+        ending: 'Тони Старк понимает: гений без ответственности — просто сложная угроза. Щит Авенджеров даёт ему новую цель — создавать технологии, которые защищают, а не контролируют.'
+      }
+    };
+
+    const statNames = {
+      strength: 'Сила',
+      agility: 'Ловкость',
+      intellect: 'Ум',
+      courage: 'Мужество'
+    };
+
+    const state = {
+      characterId: null,
+      sceneIndex: 0,
+      health: 100,
+      stats: {},
+      successes: 0,
+      failures: 0,
+      abilityUsed: false,
+      abilityActive: false,
+      busy: false
+    };
+
+    const byId = (id) => document.getElementById(id);
+    const screens = ['start-screen', 'game-screen', 'end-screen'];
+
+    function showScreen(id) {
+      screens.forEach((screenId) => byId(screenId).classList.toggle('hidden', screenId !== id));
+    }
+
+    function currentCharacter() {
+      return characters[state.characterId];
+    }
+
+    function currentScene() {
+      return currentCharacter().scenes[state.sceneIndex];
+    }
+
+    function showStart() {
+      state.characterId = null;
+      showScreen('start-screen');
+    }
+
+    function startCharacter(characterId) {
+      const character = characters[characterId];
+      state.characterId = characterId;
+      state.sceneIndex = 0;
+      state.health = 100;
+      state.stats = { ...character.stats };
+      state.successes = 0;
+      state.failures = 0;
+      state.abilityUsed = false;
+      state.abilityActive = false;
+      state.busy = false;
+      byId('character-name').textContent = `${character.icon} ${character.name} · ${character.person}`;
+      showScreen('game-screen');
+      renderScene();
+    }
+
+    function renderScene() {
+      const character = currentCharacter();
+      const scene = currentScene();
+      state.busy = false;
+      byId('scene-title').textContent = scene.title;
+      byId('scene-text').textContent = scene.text;
+      byId('result').classList.add('hidden');
+      byId('choices').classList.remove('hidden');
+      renderChoices();
+      updateStatus();
+    }
+
+    function chanceFor(choice) {
+      const base = choice.base + state.stats[choice.stat] * 8;
+      const abilityBonus = state.abilityActive ? 20 : 0;
+      return Math.min(95, Math.max(10, base + abilityBonus));
+    }
+
+    function renderChoices() {
+      const scene = currentScene();
+      const container = byId('choices');
+      container.innerHTML = '';
+      scene.choices.forEach((choice, index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'choice-button';
+        button.innerHTML = `<span class="choice-name">${choice.label}</span><span class="choice-chance">${chanceFor(choice)}%</span>`;
+        button.addEventListener('click', () => chooseOption(index));
+        container.appendChild(button);
+      });
+    }
+
+    function chooseOption(index) {
+      if (state.busy) {
+        return;
+      }
+      state.busy = true;
+      const choice = currentScene().choices[index];
+      const chance = chanceFor(choice);
+      const roll = Math.floor(Math.random() * 100) + 1;
+      const success = roll <= chance;
+      const result = byId('result');
+
+      if (state.abilityActive) {
+        state.abilityActive = false;
+      }
+
+      if (success) {
+        state.successes += 1;
+        const reward = choice.reward || choice.stat;
+        state.stats[reward] = Math.min(6, state.stats[reward] + 1);
+        byId('result-title').textContent = 'Успех';
+        byId('result-text').textContent = choice.success;
+        result.classList.remove('result-failure');
+        result.classList.add('result-success');
+      } else {
+        state.failures += 1;
+        state.health = Math.max(0, state.health - choice.damage);
+        byId('result-title').textContent = 'Неудача';
+        byId('result-text').textContent = choice.failure;
+        result.classList.remove('result-success');
+        result.classList.add('result-failure');
+      }
+
+      byId('roll-note').textContent = `Шанс был ${chance}%, выпало ${roll}. ${success ? 'Характеристика усилена.' : `Здоровье −${choice.damage}.`}`;
+      byId('choices').classList.add('hidden');
+      result.classList.remove('hidden');
+      byId('continue-button').textContent = state.health <= 0 ? 'Завершить путь' : 'Продолжить';
+      updateStatus();
+    }
+
+    function continueStory() {
+      if (state.health <= 0) {
+        showEnd(false);
+        return;
+      }
+      state.sceneIndex += 1;
+      if (state.sceneIndex >= currentCharacter().scenes.length) {
+        showEnd(true);
+      } else {
+        renderScene();
+      }
+    }
+
+    function updateStatus() {
+      const character = currentCharacter();
+      const progress = Math.round((state.sceneIndex / character.scenes.length) * 100);
+      byId('health-value').textContent = `${state.health} / 100`;
+      byId('health-bar').style.width = `${state.health}%`;
+      byId('progress-value').textContent = `${progress}%`;
+      byId('progress-bar').style.width = `${progress}%`;
+      byId('stats-list').innerHTML = Object.entries(state.stats)
+        .map(([key, value]) => `<div class="stat"><span>${statNames[key]}</span><strong>${value}</strong></div>`)
+        .join('');
+
+      const abilityButton = byId('ability-button');
+      if (!state.abilityUsed) {
+        abilityButton.textContent = `${character.abilityName}: использовать (+20%)`;
+        abilityButton.disabled = state.busy;
+      } else if (state.abilityActive) {
+        abilityButton.textContent = `${character.abilityName}: активно, +20% к текущему выбору`;
+        abilityButton.disabled = true;
+      } else {
+        abilityButton.textContent = `${character.abilityName}: использовано`;
+        abilityButton.disabled = true;
+      }
+    }
+
+    function useAbility() {
+      if (state.abilityUsed || state.busy) {
+        return;
+      }
+      state.abilityUsed = true;
+      state.abilityActive = true;
+      renderChoices();
+      updateStatus();
+    }
+
+    function showEnd(completed) {
+      const character = currentCharacter();
+      const total = character.scenes.length;
+      showScreen('end-screen');
+      byId('end-icon').textContent = completed ? character.icon : '💔';
+      byId('end-successes').textContent = `${state.successes}/${total}`;
+      byId('end-health').textContent = state.health;
+
+      if (!completed) {
+        byId('end-title').textContent = 'Путь прерван';
+        byId('end-text').textContent = 'Сила закончилась, но история не кончается. Попробуй другой подход, используй способность героя в нужный момент и начни путь заново.';
+        return;
+      }
+
+      const rank = state.successes >= total - 1 && state.health >= 60
+        ? 'Легенда Авенджеров'
+        : state.successes >= Math.ceil(total / 2)
+          ? 'Надёжный мститель'
+          : 'Мститель с шрамами';
+      byId('end-title').textContent = 'Ты стал мстителем!';
+      byId('end-text').textContent = `${character.ending} Твой результат: ${rank}.`;
+    }
+
+    function buildCharacterCards() {
+      const container = byId('character-list');
+      Object.entries(characters).forEach(([id, character]) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'character-card';
+        button.style.setProperty('--card-color', character.color);
+        button.innerHTML = `<span class="character-icon">${character.icon}</span><h3>${character.name}</h3><p>${character.description}</p><small>${character.abilityName} →</small>`;
+        button.addEventListener('click', () => startCharacter(id));
+        container.appendChild(button);
+      });
+    }
+
+    byId('restart-button').addEventListener('click', () => startCharacter(state.characterId));
+    byId('continue-button').addEventListener('click', continueStory);
+    byId('ability-button').addEventListener('click', useAbility);
+    byId('play-again-button').addEventListener('click', () => startCharacter(state.characterId));
+    byId('change-character-button').addEventListener('click', showStart);
+    buildCharacterCards();
+  </script>
+</body>
+</html>
